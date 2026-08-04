@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" width="300" height="100">
+  <defs>
+    <linearGradient id="popGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1FD4EB" />
+      <stop offset="100%" stop-color="#F60A85" />
+    </linearGradient>
+    <filter id="popShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="4" dy="4" stdDeviation="0" flood-color="#212750" />
+    </filter>
+  </defs>
+  <style>
+    .i { font-family: 'Arial Black', Impact, sans-serif; font-size: 54px; fill: #F4EB1B; stroke: #FFFFFF; stroke-width: 6px; stroke-linejoin: round; filter: url(#popShadow); }
+    .pop { font-family: 'Arial Black', Impact, sans-serif; font-size: 64px; fill: url(#popGrad); stroke: #FFFFFF; stroke-width: 6px; stroke-linejoin: round; filter: url(#popShadow); }
+    .com { font-family: 'Arial Black', Impact, sans-serif; font-size: 24px; fill: #FF9F1C; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; filter: url(#popShadow); }
+  </style>
+  <g transform="rotate(-4 150 50)">
+    <text x="20" y="70" class="i">i</text>
+    <text x="55" y="70" class="pop">POP</text>
+    <text x="210" y="70" class="com">.com</text>
+  </g>
+</svg>

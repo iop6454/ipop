@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#79D5E5" />
+  <circle cx="200" cy="150" r="80" fill="#FF9F1C" stroke="#212750" stroke-width="4" />
+  <polygon points="200,85 220,130 270,130 230,160 245,210 200,180 155,210 170,160 130,130 180,130" fill="#F4EB1B" stroke="#212750" stroke-width="3" />
+  <text x="200" y="270" font-family="'Arial Black', sans-serif" font-size="20" fill="#212750" text-anchor="middle">POP PHOTO TIME!</text>
+</svg>

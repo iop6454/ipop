@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPOP Community - 레트로 팝 소셜 커뮤니티</title>
+  <meta name="description" content="사용자가 사진, 짧은 영상, 일상 기록을 업로드하고 소통할 수 있는 2000년대 초반 감성의 소셜 커뮤니티">
+  <style>
+    /* ==========================================================================
+       0. CSS 변수 및 초기화 (CSS Variables & Reset)
+       ========================================================================== */
+    :root {
+      --color-sky: #79D5E5;
+      --color-cyan: #1FD4EB;
+      --color-yellow: #F4EB1B;
+      --color-orange: #FF9F1C;
+      --color-pink: #F60A85;
+      --color-purple: #7F2B97;
+      --color-lime: #B9DB2C;
+      --color-red: #FF4B4B;
+      --color-white: #FFFFFF;
+      --color-cream: #FFF8DF;
+      --color-navy: #212750;
+      --color-text: #3B2557;
+      --color-border: #FFFFFF;
+      --color-shadow: rgba(63, 39, 91, 0.28);
+      --font-primary: Arial, Helvetica, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-primary);
+      background-color: var(--color-sky);
+      background-image: radial-gradient(var(--color-cyan) 20%, transparent 20%),
+                        radial-gradient(var(--color-cyan) 20%, transparent 20%);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+      color: var(--color-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 10px;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* 스킵 링크 (Accessibility Skip Link) */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 20px;
+      background: var(--color-pink);
+      color: var(--color-white);
+      padding: 10px 20px;
+      border: 3px solid var(--color-navy);
+      border-radius: 10px;
+      font-weight: bold;
+      z-index: 9999;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus {
+      top: 20px;
+      outline: none;
+      box-shadow: 0 0 0 3px var(--color-yellow);
+    }
+
+    /* ==========================================================================
+       1. 레이아웃 구조 (Layout Wrapper)
+       ========================================================================== */
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      background-color: var(--color-cream);
+      border: 4px solid var(--color-navy);
+      border-radius: 30px;
+      box-shadow: 12px 12px 0 var(--color-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 25px;
+      padding: 25px;
+    }
+
+    /* ==========================================================================
+       2. 공통 UI 컴포넌트 (Y2K UI Elements)
+       ========================================================================== */
+    /* 입체형 버튼 (3D Pop Buttons) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border-radius: 20px;
+      border: 3px solid var(--color-navy);
+      background-color: var(--color-pink);
+      color: var(--color-white);
+      box-shadow: 0 6px 0 var(--color-navy);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 0 var(--color-navy);
+    }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--color-navy);
+    }
+    .btn:focus-visible {
+      outline: 4px dashed var(--color-pink);
+      outline-offset: 4px;
+    }
+
+    /* 버튼 컬러 베리에이션 */
+    .btn-orange { background-color: var(--color-orange); }
+    .btn-yellow { background-color: var(--color-yellow); color: var(--color-navy); text-shadow: none; }
+    .btn-purple { background-color: var(--color-purple); }
+    .btn-cyan { background-color: var(--color-cyan); }
+    .btn-lime { background-color: var(--color-lime); color: var(--color-navy); text-shadow: none; }
+
+    /* 입체형 카드 (3D Pop Cards) */
+    .card {
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 24px;
+      box-shadow: 6px 6px 0 var(--color-navy);
+      padding: 20px;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 10px 10px 0 var(--color-navy);
+    }
+
+    /* 스티커 배지 (Sticker Badges) */
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--color-white);
+      border: 2px solid var(--color-navy);
+      border-radius: 30px;
+      position: absolute;
+      z-index: 10;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 var(--color-navy);
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+    }
+    .badge-hot { background-color: var(--color-pink); transform: rotate(-5deg); top: -10px; left: -5px; }
+    .badge-new { background-color: var(--color-yellow); color: var(--color-navy); text-shadow: none; transform: rotate(8deg); top: -10px; right: -5px; }
+    .badge-video { background-color: var(--color-cyan); transform: rotate(-8deg); top: -10px; left: 10px; }
+    .badge-live { background-color: var(--color-red); transform: rotate(5deg); top: -10px; right: 10px; }
+    .badge-top1 { background-color: var(--color-orange); transform: scale(1.1) rotate(-12deg); top: -15px; left: -10px; }
+
+    /* 제목 스타일 (Y2K Headers) */
+    .section-title {
+      font-family: var(--font-primary);
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--color-pink);
+      text-shadow: -2px -2px 0 var(--color-white),
+                    2px -2px 0 var(--color-white),
+                   -2px  2px 0 var(--color-white),
+                    2px  2px 0 var(--color-white),
+                    4px  4px 0 var(--color-navy);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 이미지 플레이스홀더 (Image Placeholders with Patterns) */
+    .media-placeholder {
+      width: 100%;
+      background-color: var(--color-purple);
+      background-image: radial-gradient(var(--color-navy) 15%, transparent 16%),
+                        radial-gradient(var(--color-navy) 15%, transparent 16%);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      border: 3px solid var(--color-navy);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* ==========================================================================
+       3. Header (상단 헤더)
+       ========================================================================== */
+    header {
+      background-color: var(--color-orange);
+      background-image: linear-gradient(45deg, var(--color-orange) 25%, transparent 25%),
+                        linear-gradient(-45deg, var(--color-orange) 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, var(--color-yellow) 75%),
+                        linear-gradient(-45deg, transparent 75%, var(--color-yellow) 75%);
+      background-size: 40px 40px;
+      background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+      border-bottom: 4px solid var(--color-navy);
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      position: relative;
+    }
+
+    /* 상단 로고 */
+    .header-logo-container {
+      background-color: var(--color-purple);
+      border: 3px solid var(--color-navy);
+      border-radius: 15px;
+      padding: 5px 15px;
+      transform: rotate(-3deg);
+      box-shadow: 4px 4px 0 var(--color-navy);
+      transition: transform 0.2s ease;
+    }
+    .header-logo-container:hover {
+      transform: rotate(0deg) scale(1.05);
+    }
+    .header-logo {
+      display: block;
+      width: 180px;
+      height: auto;
+    }
+
+    /* 검색 영역 */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 30px;
+      padding: 4px 6px;
+      width: 320px;
+      box-shadow: 4px 4px 0 var(--color-navy);
+      position: relative;
+    }
+    .search-bar::before {
+      content: '★';
+      position: absolute;
+      left: -25px;
+      top: 5px;
+      color: var(--color-yellow);
+      font-size: 1.5rem;
+      text-shadow: 2px 2px 0 var(--color-navy);
+      animation: spin 6s infinite linear;
+    }
+    .search-bar::after {
+      content: '★';
+      position: absolute;
+      right: -25px;
+      bottom: 2px;
+      color: var(--color-pink);
+      font-size: 1.2rem;
+      text-shadow: 1px 1px 0 var(--color-navy);
+      animation: spin 4s infinite linear reverse;
+    }
+    .search-input {
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--color-navy);
+      width: 100%;
+    }
+    .search-input:focus {
+      outline: none;
+    }
+    .search-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: 3px solid var(--color-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    .search-btn:hover { transform: scale(1.1); }
+    .search-btn img {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* 사용자 영역 */
+    .header-user-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 20px;
+      padding: 6px 12px;
+      box-shadow: 4px 4px 0 var(--color-navy);
+    }
+    .header-avatar-container {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--color-navy);
+      overflow: hidden;
+      background-color: var(--color-yellow);
+    }
+    .header-avatar-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .header-username {
+      font-weight: 900;
+      color: var(--color-navy);
+    }
+    .header-badge {
+      background-color: var(--color-pink);
+      color: var(--color-white);
+      border: 2px solid var(--color-navy);
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 2px 8px;
+    }
+
+    /* ==========================================================================
+       4. Navigation (내비게이션)
+       ========================================================================== */
+    nav {
+      background-color: var(--color-navy);
+      padding: 15px 25px;
+      border-bottom: 4px solid var(--color-navy);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none; /* Firefox */
+    }
+    nav::-webkit-scrollbar {
+      display: none; /* Safari and Chrome */
+    }
+
+    .nav-list {
+      display: flex;
+      gap: 15px;
+      list-style: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-item {
+      display: inline-block;
+    }
+    /* 각 내비 탭별 개별 각도 적용으로 Y2K 감성 부여 */
+    .nav-item:nth-child(1) { transform: rotate(-2deg); }
+    .nav-item:nth-child(2) { transform: rotate(1deg); }
+    .nav-item:nth-child(3) { transform: rotate(-1deg); }
+    .nav-item:nth-child(4) { transform: rotate(3deg); }
+    .nav-item:nth-child(5) { transform: rotate(-3deg); }
+    .nav-item:nth-child(6) { transform: rotate(2deg); }
+    .nav-item:nth-child(7) { transform: rotate(-2deg); }
+    .nav-item:nth-child(8) { transform: rotate(1deg); }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background-color: var(--color-cyan);
+      color: var(--color-white);
+      border: 3px solid var(--color-white);
+      outline: 3px solid var(--color-yellow);
+      border-radius: 30px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+      transition: transform 0.2s ease, background-color 0.2s ease, outline-color 0.2s ease;
+    }
+    .nav-link img {
+      width: 20px;
+      height: 20px;
+    }
+    .nav-link:hover {
+      transform: translateY(-4px) scale(1.05);
+      background-color: var(--color-pink);
+      outline-color: var(--color-white);
+    }
+    .nav-link.active {
+      background-color: var(--color-pink);
+      outline-color: var(--color-yellow);
+    }
+
+    /* ==========================================================================
+       5. Main Content Area (메인 영역)
+       ========================================================================== */
+    .content-area {
+      display: flex;
+      flex-direction: column;
+      gap: 35px;
+    }
+
+    /* 5-1. Hero Section (대표 하이라이트) */
+    .hero-section {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 25px;
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 6px 6px 0 var(--color-navy);
+    }
+
+    /* 왼쪽 레트로 TV/플레이어 프레임 */
+    .tv-frame {
+      background-color: var(--color-lime);
+      border: 4px solid var(--color-navy);
+      border-radius: 24px;
+      padding: 15px;
+      box-shadow: 6px 6px 0 var(--color-navy);
+      transform: rotate(-1.5deg);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      position: relative;
+    }
+    .tv-screen {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 4px solid var(--color-navy);
+      background-color: var(--color-navy);
+      position: relative;
+    }
+    .tv-screen .media-placeholder {
+      border: none;
+      border-radius: 0;
+    }
+    /* TV 채널 캡션 */
+    .tv-caption {
+      background-color: var(--color-yellow);
+      border: 2px solid var(--color-navy);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 900;
+      color: var(--color-navy);
+      text-align: center;
+      margin-top: 5px;
+    }
+    /* 미디어 플레이어 컨트롤 대시보드 */
+    .player-controls {
+      background-color: var(--color-navy);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--color-pink);
+      border: 3px solid var(--color-white);
+      color: var(--color-white);
+      font-weight: bold;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 var(--color-navy);
+    }
+    .play-btn:hover {
+      background-color: var(--color-orange);
+    }
+    .waveform {
+      flex: 1;
+      height: 20px;
+      background: repeating-linear-gradient(90deg, var(--color-cyan), var(--color-cyan) 4px, transparent 4px, transparent 8px);
+      border-radius: 5px;
+      opacity: 0.8;
+    }
+    .tv-sticker {
+      position: absolute;
+      bottom: -15px;
+      left: -15px;
+      background-color: var(--color-pink);
+      color: var(--color-white);
+      padding: 8px 15px;
+      border: 3px solid var(--color-navy);
+      border-radius: 30px;
+      font-weight: 900;
+      transform: rotate(-10deg);
+      box-shadow: 3px 3px 0 var(--color-navy);
+      z-index: 5;
+    }
+
+    /* 오른쪽 하이라이트 리스트 */
+    .highlights-panel {
+      background-color: var(--color-purple);
+      border: 3px solid var(--color-navy);
+      border-radius: 20px;
+      padding: 20px;
+      color: var(--color-white);
+      box-shadow: 4px 4px 0 var(--color-navy);
+      position: relative;
+    }
+    .highlights-panel::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 15px;
+      bottom: 0;
+      width: 8px;
+      background-image: linear-gradient(to bottom, var(--color-yellow) 50%, transparent 50%);
+      background-size: 100% 15px;
+    }
+    .highlights-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--color-yellow);
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 0 var(--color-navy);
+    }
+    .highlights-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .highlight-item {
+      display: flex;
+      gap: 12px;
+      border-bottom: 2px dashed var(--color-yellow);
+      padding-bottom: 12px;
+    }
+    .highlight-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .highlight-thumb {
+      width: 70px;
+      height: 70px;
+      border: 2px solid var(--color-white);
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: var(--color-orange);
+    }
+    .highlight-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .highlight-info {
+      flex: 1;
+    }
+    .highlight-item-title {
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: var(--color-yellow);
+      margin-bottom: 4px;
+    }
+    .highlight-desc {
+      font-size: 0.8rem;
+      color: var(--color-cream);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .highlight-rating {
+      color: var(--color-orange);
+      font-size: 0.8rem;
+    }
+
+    /* 하단 CTA 버튼 그룹 */
+    .hero-ctas {
+      grid-column: span 2;
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    /* 5-2. Quick Category Aside (표지판 카테고리) */
+    .quick-categories {
+      display: flex;
+      gap: 15px;
+      justify-content: space-around;
+      padding: 10px 0;
+    }
+    .signpost-card {
+      flex: 1;
+      text-align: center;
+      padding: 15px;
+      color: var(--color-white);
+      font-weight: 900;
+      font-size: 1.1rem;
+      border: 3px solid var(--color-navy);
+      border-radius: 15px;
+      box-shadow: 4px 4px 0 var(--color-navy);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .signpost-card span {
+      text-shadow: 2px 2px 0 var(--color-navy);
+    }
+    .signpost-pink { background-color: var(--color-pink); transform: rotate(-3deg); }
+    .signpost-lime { background-color: var(--color-lime); color: var(--color-navy); transform: rotate(2deg); }
+    .signpost-lime span { text-shadow: none; }
+    .signpost-yellow { background-color: var(--color-yellow); color: var(--color-navy); transform: rotate(-2deg); }
+    .signpost-yellow span { text-shadow: none; }
+
+    .signpost-card:hover {
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    /* 5-3. Story Section (친구들의 오늘) */
+    .story-section {
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 6px 6px 0 var(--color-navy);
+    }
+    .story-list {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 10px 5px;
+      list-style: none;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-pink) var(--color-cream);
+    }
+    .story-list::-webkit-scrollbar {
+      height: 8px;
+    }
+    .story-list::-webkit-scrollbar-track {
+      background: var(--color-cream);
+      border-radius: 10px;
+    }
+    .story-list::-webkit-scrollbar-thumb {
+      background: var(--color-pink);
+      border-radius: 10px;
+      border: 1px solid var(--color-navy);
+    }
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .story-avatar-wrapper {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 3px solid var(--color-navy);
+      padding: 3px;
+      background: linear-gradient(135deg, var(--color-pink), var(--color-yellow));
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+    .story-item:hover .story-avatar-wrapper {
+      transform: scale(1.1) rotate(5deg);
+    }
+    .story-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: var(--color-cream);
+      border: 2px solid var(--color-navy);
+    }
+    .story-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .story-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      background-color: var(--color-cyan);
+      color: var(--color-white);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--color-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .story-username {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* 5-4. Community Feed Section (커뮤니티 피드) */
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+
+    /* 개별 피드 카드 커스텀 테두리 컬러 */
+    .feed-card:nth-child(1) { border-color: var(--color-pink); }
+    .feed-card:nth-child(2) { border-color: var(--color-cyan); }
+    .feed-card:nth-child(3) { border-color: var(--color-lime); }
+    .feed-card:nth-child(4) { border-color: var(--color-purple); }
+    .feed-card:nth-child(5) { border-color: var(--color-orange); }
+    .feed-card:nth-child(6) { border-color: var(--color-red); }
+
+    .feed-card {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      background-color: var(--color-white);
+    }
+    .feed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .feed-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .feed-author-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--color-navy);
+      overflow: hidden;
+      background-color: var(--color-cyan);
+    }
+    .feed-author-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .feed-author-name {
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: var(--color-navy);
+    }
+    .feed-time {
+      font-size: 0.75rem;
+      color: var(--color-navy);
+      opacity: 0.7;
+    }
+    .feed-more-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--color-navy);
+      font-size: 1.2rem;
+      padding: 0 5px;
+    }
+
+    /* 피드 미디어 영역 */
+    .feed-media {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid var(--color-navy);
+      aspect-ratio: 1/1;
+    }
+    .feed-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .feed-video-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: rgba(246, 10, 133, 0.9);
+      border: 3px solid var(--color-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--color-navy);
+      color: var(--color-white);
+      font-size: 1.5rem;
+    }
+    .feed-video-overlay:hover {
+      background-color: var(--color-yellow);
+      color: var(--color-navy);
+    }
+
+    /* 피드 인터랙션 버튼 피드백 */
+    .feed-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .feed-action-left {
+      display: flex;
+      gap: 12px;
+    }
+    .feed-action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: transform 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+    }
+    .feed-action-btn:hover {
+      transform: scale(1.2);
+    }
+    .feed-action-btn:active {
+      transform: scale(0.9);
+    }
+    .feed-likes-count {
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--color-navy);
+      margin-bottom: 5px;
+    }
+    .feed-caption {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: var(--color-text);
+    }
+    .feed-caption-name {
+      font-weight: 900;
+      margin-right: 5px;
+      color: var(--color-navy);
+    }
+    .feed-hashtags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .feed-hashtag {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: var(--color-purple);
+    }
+
+    /* 댓글 미리보기 및 입력창 모형 */
+    .feed-comments-preview {
+      background-color: var(--color-cream);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      border: 2px solid var(--color-navy);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .comment-preview-item {
+      line-height: 1.3;
+    }
+    .comment-author {
+      font-weight: 900;
+      color: var(--color-navy);
+      margin-right: 4px;
+    }
+    .feed-comment-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 5px;
+    }
+    .feed-comment-input {
+      flex: 1;
+      border: 2px solid var(--color-navy);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: var(--color-navy);
+    }
+    .feed-comment-input:focus {
+      outline: none;
+      border-color: var(--color-pink);
+    }
+
+    /* 5-5. Trending Section (이번 주 인기 랭킹) */
+    .trending-section {
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 6px 6px 0 var(--color-navy);
+    }
+    .rank-board {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .rank-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background-color: var(--color-cream);
+      border: 3px solid var(--color-navy);
+      border-radius: 18px;
+      padding: 12px 20px;
+      position: relative;
+      box-shadow: 4px 4px 0 var(--color-navy);
+      transition: transform 0.2s ease;
+    }
+    .rank-card:hover {
+      transform: translateX(10px);
+    }
+    .rank-number {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--color-navy);
+      width: 45px;
+      text-align: center;
+      font-family: 'Arial Black', Impact, sans-serif;
+    }
+    .rank-card-1 { background-color: var(--color-yellow); border-width: 4px; }
+    .rank-card-1 .rank-number { color: var(--color-pink); }
+    .rank-card-2 { background-color: var(--color-pink); color: var(--color-white); }
+    .rank-card-2 .rank-number { color: var(--color-yellow); }
+    .rank-card-3 { background-color: var(--color-cyan); color: var(--color-white); }
+    .rank-card-3 .rank-number { color: var(--color-white); }
+    
+    .rank-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      border: 2px solid var(--color-navy);
+      overflow: hidden;
+      background-color: var(--color-white);
+      flex-shrink: 0;
+    }
+    .rank-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .rank-details {
+      flex: 1;
+    }
+    .rank-item-title {
+      font-weight: 900;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+    .rank-card-1 .rank-item-title {
+      font-size: 1.15rem;
+    }
+    .rank-author {
+      font-size: 0.85rem;
+      font-weight: bold;
+      opacity: 0.9;
+    }
+    .rank-stats {
+      display: flex;
+      gap: 15px;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    /* 5-6. Upload CTA Section (업로드 유도 말풍선) */
+    .upload-cta-section {
+      background-color: var(--color-yellow);
+      border: 4px solid var(--color-navy);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 8px 8px 0 var(--color-navy);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .upload-cta-bubble {
+      max-width: 600px;
+      position: relative;
+      z-index: 2;
+    }
+    .upload-cta-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--color-pink);
+      text-shadow: 2px 2px 0 var(--color-navy);
+      margin-bottom: 15px;
+    }
+    .upload-cta-desc {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--color-navy);
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+    .upload-cta-btns {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    /* 장식용 화살표 & 별 */
+    .cta-deco-star {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      font-size: 2rem;
+      color: var(--color-pink);
+      transform: rotate(-15deg);
+      animation: bounce 2s infinite ease-in-out;
+    }
+    .cta-deco-arrow {
+      position: absolute;
+      bottom: 10px;
+      right: 15px;
+      font-size: 3rem;
+      color: var(--color-orange);
+      transform: rotate(45deg);
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+
+    /* ==========================================================================
+       6. Right Sidebar (우측 사이드바)
+       ========================================================================== */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    /* 로그인/내 프로필 카드 */
+    .my-profile-card {
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 6px 6px 0 var(--color-navy);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 15px;
+    }
+    .my-profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 3px solid var(--color-navy);
+      overflow: hidden;
+      background-color: var(--color-yellow);
+    }
+    .my-profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .my-profile-name {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--color-navy);
+    }
+    .my-profile-stats {
+      display: flex;
+      width: 100%;
+      justify-content: space-around;
+      border-top: 2px dashed var(--color-navy);
+      border-bottom: 2px dashed var(--color-navy);
+      padding: 10px 0;
+    }
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stat-val {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--color-pink);
+    }
+    .stat-lbl {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--color-navy);
+      opacity: 0.8;
+    }
+
+    /* 추천 친구 목록 */
+    .recommend-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .recommend-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .recommend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--color-white);
+      padding: 10px;
+      border-radius: 16px;
+      border: 2px solid var(--color-navy);
+    }
+    .recommend-user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .recommend-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--color-navy);
+      overflow: hidden;
+      background-color: var(--color-orange);
+      flex-shrink: 0;
+    }
+    .recommend-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .recommend-name-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .recommend-name {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--color-navy);
+    }
+    .recommend-bio {
+      font-size: 0.7rem;
+      color: var(--color-navy);
+      opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 130px;
+    }
+    .btn-follow {
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 var(--color-navy);
+    }
+
+    /* 인기 해시태그 */
+    .hashtags-box {
+      background-color: var(--color-white);
+      border: 3px solid var(--color-navy);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: 4px 4px 0 var(--color-navy);
+    }
+    .hashtag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      list-style: none;
+      margin-top: 10px;
+    }
+    .hashtag-tag {
+      padding: 6px 12px;
+      background-color: var(--color-cream);
+      border: 2px solid var(--color-navy);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--color-navy);
+      transition: transform 0.1s ease, background-color 0.1s ease;
+      cursor: pointer;
+    }
+    .hashtag-tag:hover {
+      transform: translateY(-2px) rotate(2deg);
+      background-color: var(--color-yellow);
+    }
+
+    /* 이벤트 배너 */
+    .event-banner {
+      background-color: var(--color-purple);
+      border: 3px solid var(--color-navy);
+      border-radius: 20px;
+      padding: 20px;
+      color: var(--color-white);
+      box-shadow: 4px 4px 0 var(--color-navy);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .event-banner-tag {
+      background-color: var(--color-pink);
+      color: var(--color-white);
+      border: 2px solid var(--color-navy);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      transform: rotate(-10deg);
+    }
+    .event-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--color-yellow);
+      margin-top: 10px;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    .event-desc {
+      font-size: 0.8rem;
+      color: var(--color-cream);
+      margin-bottom: 15px;
+    }
+    .event-deco {
+      position: absolute;
+      right: -10px;
+      bottom: -10px;
+      font-size: 3rem;
+      opacity: 0.2;
+    }
+
+    /* ==========================================================================
+       7. Footer (하단 푸터)
+       ========================================================================== */
+    footer {
+      background-color: var(--color-navy);
+      color: var(--color-white);
+      padding: 40px 30px 20px 30px;
+      margin-top: 40px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    /* 상단 주황/노랑 물결 데코레이션 */
+    .footer-wave {
+      position: absolute;
+      top: -15px;
+      left: 0;
+      width: 100%;
+      height: 16px;
+      background-image: repeating-linear-gradient(90deg, 
+        var(--color-orange) 0px, var(--color-orange) 20px, 
+        var(--color-yellow) 20px, var(--color-yellow) 40px);
+      border-top: 3px solid var(--color-navy);
+      border-bottom: 3px solid var(--color-navy);
+    }
+
+    .footer-top {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 30px;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.2);
+      padding-bottom: 25px;
+    }
+    .footer-brand {
+      max-width: 300px;
+    }
+    .footer-logo {
+      width: 150px;
+      height: auto;
+      margin-bottom: 10px;
+    }
+    .footer-brand-desc {
+      font-size: 0.85rem;
+      color: var(--color-cream);
+      line-height: 1.5;
+    }
+    .footer-links-group {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .footer-links-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .footer-links-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--color-yellow);
+    }
+    .footer-link {
+      font-size: 0.8rem;
+      color: var(--color-white);
+      opacity: 0.8;
+      transition: color 0.1s ease;
+    }
+    .footer-link:hover {
+      color: var(--color-yellow);
+      opacity: 1;
+    }
+
+    .footer-bottom {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      font-size: 0.8rem;
+      color: var(--color-cream);
+      opacity: 0.7;
+    }
+    .footer-sns {
+      display: flex;
+      gap: 12px;
+    }
+    .sns-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--color-white);
+      border: 2px solid var(--color-navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-navy);
+      font-weight: 900;
+      transition: transform 0.1s ease;
+    }
+    .sns-btn:hover {
+      transform: scale(1.1) rotate(5deg);
+      background-color: var(--color-yellow);
+    }
+
+    /* ==========================================================================
+       8. 애니메이션 효과 (Keyframes)
+       ========================================================================== */
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-15deg); }
+      50% { transform: translateY(-10px) rotate(-10deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1) rotate(45deg); }
+      50% { transform: scale(1.1) rotate(45deg); }
+    }
+
+    /* ==========================================================================
+       9. 반응형 미디어 쿼리 (Responsive Styles)
+       ========================================================================== */
+    /* Tablet: 768px ~ 1199px */
+    @media (max-width: 1199px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+      .sidebar {
+        flex-direction: grid;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+      }
+      .my-profile-card {
+        grid-column: span 1;
+      }
+      .recommend-box {
+        grid-column: span 1;
+      }
+      .hashtags-box {
+        grid-column: span 1;
+      }
+      .event-banner {
+        grid-column: span 1;
+      }
+      .nav-list {
+        justify-content: flex-start;
+      }
+    }
+
+    /* Mobile: 767px 이하 */
+    @media (max-width: 767px) {
+      body {
+        padding: 0;
+      }
+      .app-container {
+        border-radius: 0;
+        border-width: 0;
+        border-bottom-width: 4px;
+        box-shadow: none;
+      }
+      header {
+        flex-direction: column;
+        align-items: center;
+        padding: 15px;
+      }
+      .search-bar {
+        width: 100%;
+      }
+      .search-bar::before, .search-bar::after {
+        display: none; /* 모바일 가독성을 위해 제거 */
+      }
+      .header-user-panel {
+        width: 100%;
+        justify-content: center;
+      }
+      nav {
+        padding: 10px;
+      }
+      .nav-list {
+        justify-content: flex-start;
+        padding-bottom: 5px;
+      }
+      .nav-link {
+        font-size: 0.95rem;
+        padding: 8px 16px;
+      }
+      .main-grid {
+        padding: 15px;
+        gap: 20px;
+      }
+      .hero-section {
+        grid-template-columns: 1fr;
+      }
+      .hero-ctas {
+        grid-column: span 1;
+        flex-direction: column;
+        width: 100%;
+      }
+      .hero-ctas .btn {
+        width: 100%;
+      }
+      .highlights-panel::after {
+        display: none;
+      }
+      .quick-categories {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .signpost-card {
+        transform: none !important;
+      }
+      .feed-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        grid-template-columns: 1fr;
+      }
+      .my-profile-card, .recommend-box, .hashtags-box, .event-banner {
+        grid-column: span 1;
+      }
+      .footer-top {
+        flex-direction: column;
+        gap: 20px;
+      }
+      .footer-links-group {
+        flex-direction: column;
+        gap: 25px;
+      }
+      .footer-bottom {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .tv-sticker {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 스킵 링크 (접근성 향상) -->
+  <a href="#main-content" class="skip-link">본문 바로가기</a>
+
+  <div class="app-container">
+    
+    <!-- ==========================================================================
+         Header
+         ========================================================================== -->
+    <header>
+      <div class="header-logo-container">
+        <a href="#" aria-label="iPOP.com 홈으로 이동">
+          <img src="assets/images/logo-placeholder.svg" alt="iPOP.com" class="header-logo">
+        </a>
+      </div>
+      
+      <div class="search-bar">
+        <form action="#" method="GET" style="display: flex; width: 100%; align-items: center;" role="search">
+          <label for="community-search" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">커뮤니티 검색</label>
+          <input type="text" id="community-search" class="search-input" placeholder="키워드를 입력해봐!">
+          <button type="submit" class="search-btn" aria-label="검색하기">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--color-navy)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="header-user-panel">
+        <div class="header-avatar-container">
+          <img src="assets/images/profile-placeholder.svg" alt="로그인한 사용자 프로필 이미지">
+        </div>
+        <span class="header-username">쿠키키즈_99</span>
+        <span class="header-badge" aria-label="신규 알림 5건">5 NEW</span>
+      </div>
+    </header>
+
+    <!-- ==========================================================================
+         Navigation
+         ========================================================================== -->
+    <nav aria-label="메인 내비게이션">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a href="#" class="nav-link active" aria-current="page">
+            <img src="assets/icons/home.svg" alt="" aria-hidden="true">
+            <span>홈</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <img src="assets/icons/explore.svg" alt="" aria-hidden="true">
+            <span>피드</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <img src="assets/icons/profile.svg" alt="" aria-hidden="true">
+            <span>사진</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <img src="assets/icons/upload.svg" alt="" aria-hidden="true">
+            <span>영상</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <img src="assets/icons/notification.svg" alt="" aria-hidden="true">
+            <span>인기</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <img src="assets/icons/message.svg" alt="" aria-hidden="true">
+            <span>커뮤니티</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <img src="assets/icons/explore.svg" alt="" aria-hidden="true">
+            <span>도움말</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <img src="assets/icons/upload.svg" alt="" aria-hidden="true">
+            <span>업로드</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- ==========================================================================
+         Main Grid (2-Column Layout)
+         ========================================================================== -->
+    <div class="main-grid" id="main-content">
+      
+      <!-- Left Content Area -->
+      <main class="content-area">
+        
+        <!-- 8-3. Main Hero Section -->
+        <section class="hero-section" aria-labelledby="hero-title">
+          <h2 id="hero-title" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">오늘의 대표 하이라이트</h2>
+          
+          <!-- Left: Retro Player -->
+          <div class="tv-frame">
+            <span class="tv-sticker">★ CLICK TO PLAY ★</span>
+            <div class="tv-screen">
+              <div class="media-placeholder">
+                <img src="assets/images/post-placeholder-01.svg" alt="오늘의 대표 POP 하이라이트 미디어 플레이어">
+                <button class="feed-video-overlay" aria-label="동영상 재생">▶</button>
+              </div>
+            </div>
+            <div class="tv-caption">
+              📺 스페셜 쇼: iPOP 댄스 챌린지 우승 영상!
+            </div>
+            <div class="player-controls">
+              <button class="play-btn" aria-label="재생/일시정지">▶</button>
+              <div class="waveform" aria-hidden="true"></div>
+              <button class="play-btn" style="background-color: var(--color-cyan);" aria-label="다음 클립">▶▶</button>
+            </div>
+          </div>
+
+          <!-- Right: Highlights Panel -->
+          <div class="highlights-panel">
+            <h3 class="highlights-title">오늘의 POP 하이라이트</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 15px; color: var(--color-yellow); font-weight: bold;">
+              방금 올라온 가장 팝하고 핫한 영상과 글을 확인해보세요!
+            </p>
+            <ul class="highlights-list">
+              <li class="highlight-item">
+                <div class="highlight-thumb">
+                  <img src="assets/images/post-placeholder-02.svg" alt="썸네일 1">
+                </div>
+                <div class="highlight-info">
+                  <h4 class="highlight-item-title">방꾸미기 끝판왕 등장!</h4>
+                  <p class="highlight-desc">2000년대 미학으로 내 방을 완전 레트로하게 바꿔봤어요.</p>
+                  <span class="highlight-rating" aria-label="인기 반응도 별 5개 만점에 5개">★★★★★</span>
+                </div>
+              </li>
+              <li class="highlight-item">
+                <div class="highlight-thumb">
+                  <img src="assets/images/post-placeholder-03.svg" alt="썸네일 2">
+                </div>
+                <div class="highlight-info">
+                  <h4 class="highlight-item-title">우리 집 멍냥이 개그 타임</h4>
+                  <p class="highlight-desc">갑자기 덤블링하는 강아지와 고양이의 역대급 웃긴 순간 모음.</p>
+                  <span class="highlight-rating" aria-label="인기 반응도 별 5개 만점에 4개">★★★★☆</span>
+                </div>
+              </li>
+              <li class="highlight-item">
+                <div class="highlight-thumb">
+                  <img src="assets/images/profile-placeholder.svg" alt="썸네일 3">
+                </div>
+                <div class="highlight-info">
+                  <h4 class="highlight-item-title">쿠키 굽기 초보 도전기</h4>
+                  <p class="highlight-desc">황금 비율 초코칩 쿠키를 구워보았습니다. 겉바속촉 레시피 공유!</p>
+                  <span class="highlight-rating" aria-label="인기 반응도 별 5개 만점에 5개">★★★★★</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- CTA Buttons -->
+          <div class="hero-ctas">
+            <button class="btn btn-pink">더 많은 콘텐츠 보기</button>
+            <button class="btn btn-orange">새 게시물 업로드</button>
+            <button class="btn btn-purple">친구에게 공유</button>
+          </div>
+        </section>
+
+        <!-- 8-4. Quick Category Aside (표지판) -->
+        <aside class="quick-categories" aria-label="빠른 메뉴 카테고리">
+          <div class="signpost-card signpost-pink">
+            <span>☞ 인기 콘텐츠</span>
+          </div>
+          <div class="signpost-card signpost-lime">
+            <span>☜ 새로운 친구</span>
+          </div>
+          <div class="signpost-card signpost-yellow">
+            <span>☞ 내 게시물</span>
+          </div>
+        </aside>
+
+        <!-- 8-5. Story Section -->
+        <section class="story-section" aria-labelledby="story-title">
+          <h3 id="story-title" class="section-title">친구들의 오늘</h3>
+          <ul class="story-list">
+            <li class="story-item">
+              <div class="story-avatar-wrapper">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="나의 프로필 이미지">
+                </div>
+                <span class="story-badge" aria-hidden="true">+</span>
+              </div>
+              <span class="story-username">내 스토리</span>
+            </li>
+            <li class="story-item">
+              <div class="story-avatar-wrapper" style="background: linear-gradient(135deg, var(--color-pink), var(--color-yellow));">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="민지">
+                </div>
+              </div>
+              <span class="story-username">민지 💖</span>
+            </li>
+            <li class="story-item">
+              <div class="story-avatar-wrapper">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="토이보이">
+                </div>
+              </div>
+              <span class="story-username">토이보이</span>
+            </li>
+            <li class="story-item">
+              <div class="story-avatar-wrapper">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="젤리곰">
+                </div>
+              </div>
+              <span class="story-username">젤리곰 🌟</span>
+            </li>
+            <li class="story-item">
+              <div class="story-avatar-wrapper">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="네오키드">
+                </div>
+              </div>
+              <span class="story-username">네오키드</span>
+            </li>
+            <li class="story-item">
+              <div class="story-avatar-wrapper">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="초코송이">
+                </div>
+              </div>
+              <span class="story-username">초코송이</span>
+            </li>
+            <li class="story-item">
+              <div class="story-avatar-wrapper">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="하늘구름">
+                </div>
+              </div>
+              <span class="story-username">하늘구름</span>
+            </li>
+            <li class="story-item">
+              <div class="story-avatar-wrapper">
+                <div class="story-avatar-inner">
+                  <img src="assets/images/profile-placeholder.svg" alt="우주비행">
+                </div>
+              </div>
+              <span class="story-username">우주비행</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 8-6. Community Feed Section -->
+        <section aria-labelledby="feed-title">
+          <h3 id="feed-title" class="section-title">지금 커뮤니티에서</h3>
+          
+          <div class="feed-grid">
+            
+            <!-- Post 1 -->
+            <article class="card feed-card">
+              <span class="badge badge-hot">HOT</span>
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-author-avatar">
+                    <img src="assets/images/profile-placeholder.svg" alt="초코러버의 아바타">
+                  </div>
+                  <span class="feed-author-name">초코러버</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="feed-time">10분 전</span>
+                  <button class="feed-more-btn" aria-label="게시물 상세 설정 메뉴">•••</button>
+                </div>
+              </div>
+              
+              <div class="feed-media">
+                <img src="assets/images/post-placeholder-01.svg" alt="직접 오븐에 구운 두툼한 수제 초코칩 쿠키 사진">
+              </div>
+
+              <div class="feed-actions">
+                <div class="feed-action-left">
+                  <button class="feed-action-btn" aria-label="좋아요 누르기">❤️</button>
+                  <button class="feed-action-btn" aria-label="댓글 보기">💬</button>
+                  <button class="feed-action-btn" aria-label="공유하기">✉️</button>
+                </div>
+                <button class="feed-action-btn" aria-label="저장하기">💾</button>
+              </div>
+
+              <div>
+                <div class="feed-likes-count">좋아요 128개</div>
+                <p class="feed-caption">
+                  <span class="feed-caption-name">초코러버</span>오늘 구운 초코칩 쿠키 자랑! 겉바속촉 제대로 나옴... 우유랑 같이 먹으면 완전 환상의 맛! 
+                </p>
+                <div class="feed-hashtags">
+                  <span class="feed-hashtag">#오늘만든디저트자랑</span>
+                  <span class="feed-hashtag">#홈베이킹</span>
+                  <span class="feed-hashtag">#달콤해</span>
+                </div>
+              </div>
+
+              <div class="feed-comments-preview">
+                <div class="comment-preview-item">
+                  <span class="comment-author">빵순이</span>진짜 대박 맛있어 보여요! 레시피 알려주세요!!
+                </div>
+                <div class="comment-preview-item">
+                  <span class="comment-author">달콤쿠키</span>비주얼 깡패네요 완전 파는 것 같아요.
+                </div>
+              </div>
+
+              <form action="#" class="feed-comment-form">
+                <label for="comment-input-1" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">댓글 쓰기</label>
+                <input type="text" id="comment-input-1" class="feed-comment-input" placeholder="칭찬 한마디 남겨줘!">
+                <button type="submit" class="btn btn-lime btn-follow" style="padding: 4px 10px;">등록</button>
+              </form>
+            </article>
+
+            <!-- Post 2 -->
+            <article class="card feed-card">
+              <span class="badge badge-new">NEW</span>
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-author-avatar">
+                    <img src="assets/images/profile-placeholder.svg" alt="여행자짱의 아바타">
+                  </div>
+                  <span class="feed-author-name">여행자짱</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="feed-time">30분 전</span>
+                  <button class="feed-more-btn" aria-label="게시물 상세 설정 메뉴">•••</button>
+                </div>
+              </div>
+              
+              <div class="feed-media">
+                <img src="assets/images/post-placeholder-02.svg" alt="푸른 바다와 모래사장이 펼쳐진 제주도 여행 풍경 사진">
+              </div>
+
+              <div class="feed-actions">
+                <div class="feed-action-left">
+                  <button class="feed-action-btn" aria-label="좋아요 누르기">❤️</button>
+                  <button class="feed-action-btn" aria-label="댓글 보기">💬</button>
+                  <button class="feed-action-btn" aria-label="공유하기">✉️</button>
+                </div>
+                <button class="feed-action-btn" aria-label="저장하기">💾</button>
+              </div>
+
+              <div>
+                <div class="feed-likes-count">좋아요 95개</div>
+                <p class="feed-caption">
+                  <span class="feed-caption-name">여행자짱</span>주말에 다녀온 제주도 바다! 날씨가 너무 맑아서 물빛이 진짜 투명하고 예뻤어. 힐링 그 자체!
+                </p>
+                <div class="feed-hashtags">
+                  <span class="feed-hashtag">#주말여행사진모음</span>
+                  <span class="feed-hashtag">#제주바다</span>
+                  <span class="feed-hashtag">#힐링타임</span>
+                </div>
+              </div>
+
+              <div class="feed-comments-preview">
+                <div class="comment-preview-item">
+                  <span class="comment-author">하늘바다</span>와 당장 캐리어 싸서 떠나고 싶어지네요!
+                </div>
+              </div>
+
+              <form action="#" class="feed-comment-form">
+                <label for="comment-input-2" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">댓글 쓰기</label>
+                <input type="text" id="comment-input-2" class="feed-comment-input" placeholder="칭찬 한마디 남겨줘!">
+                <button type="submit" class="btn btn-lime btn-follow" style="padding: 4px 10px;">등록</button>
+              </form>
+            </article>
+
+            <!-- Post 3 -->
+            <article class="card feed-card" style="transform: rotate(1deg);">
+              <span class="badge badge-video">VIDEO</span>
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-author-avatar">
+                    <img src="assets/images/profile-placeholder.svg" alt="데코킹의 아바타">
+                  </div>
+                  <span class="feed-author-name">데코킹</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="feed-time">1시간 전</span>
+                  <button class="feed-more-btn" aria-label="게시물 상세 설정 메뉴">•••</button>
+                </div>
+              </div>
+              
+              <div class="feed-media">
+                <img src="assets/images/post-placeholder-03.svg" alt="Y2K 감성 인형들과 네온 조명으로 꾸민 알록달록한 내 방 인테리어">
+                <button class="feed-video-overlay" aria-label="동영상 재생">▶</button>
+              </div>
+
+              <div class="feed-actions">
+                <div class="feed-action-left">
+                  <button class="feed-action-btn" aria-label="좋아요 누르기">❤️</button>
+                  <button class="feed-action-btn" aria-label="댓글 보기">💬</button>
+                  <button class="feed-action-btn" aria-label="공유하기">✉️</button>
+                </div>
+                <button class="feed-action-btn" aria-label="저장하기">💾</button>
+              </div>
+
+              <div>
+                <div class="feed-likes-count">좋아요 254개</div>
+                <p class="feed-caption">
+                  <span class="feed-caption-name">데코킹</span>구독자 요청 폭발했던 내 방 꾸미기 전후 대공개! 지저분하던 방이 힙한 감성 스튜디오로 변신!
+                </p>
+                <div class="feed-hashtags">
+                  <span class="feed-hashtag">#내방꾸미기전후</span>
+                  <span class="feed-hashtag">#인테리어</span>
+                  <span class="feed-hashtag">#방스타</span>
+                </div>
+              </div>
+
+              <div class="feed-comments-preview">
+                <div class="comment-preview-item">
+                  <span class="comment-author">인형매니아</span>조명 정보 공유해주실 수 있나요? 너무 예뻐요!
+                </div>
+              </div>
+
+              <form action="#" class="feed-comment-form">
+                <label for="comment-input-3" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">댓글 쓰기</label>
+                <input type="text" id="comment-input-3" class="feed-comment-input" placeholder="칭찬 한마디 남겨줘!">
+                <button type="submit" class="btn btn-lime btn-follow" style="padding: 4px 10px;">등록</button>
+              </form>
+            </article>
+
+            <!-- Post 4 -->
+            <article class="card feed-card" style="transform: rotate(-1deg);">
+              <span class="badge badge-live">LIVE</span>
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-author-avatar">
+                    <img src="assets/images/profile-placeholder.svg" alt="집사의 하루의 아바타">
+                  </div>
+                  <span class="feed-author-name">집사의 하루</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="feed-time">2시간 전</span>
+                  <button class="feed-more-btn" aria-label="게시물 상세 설정 메뉴">•••</button>
+                </div>
+              </div>
+              
+              <div class="feed-media">
+                <img src="assets/images/post-placeholder-01.svg" alt="웃긴 포즈로 발라당 누워있는 고양이">
+              </div>
+
+              <div class="feed-actions">
+                <div class="feed-action-left">
+                  <button class="feed-action-btn" aria-label="좋아요 누르기">❤️</button>
+                  <button class="feed-action-btn" aria-label="댓글 보기">💬</button>
+                  <button class="feed-action-btn" aria-label="공유하기">✉️</button>
+                </div>
+                <button class="feed-action-btn" aria-label="저장하기">💾</button>
+              </div>
+
+              <div>
+                <div class="feed-likes-count">좋아요 302개</div>
+                <p class="feed-caption">
+                  <span class="feed-caption-name">집사의 하루</span>자다가 이상한 소리 나서 가보니까 왜 이렇게 자고 있는 건데 ㅋㅋㅋ 진짜 볼 때마다 웃기네
+                </p>
+                <div class="feed-hashtags">
+                  <span class="feed-hashtag">#반려동물의웃긴순간</span>
+                  <span class="feed-hashtag">#냥스타그램</span>
+                  <span class="feed-hashtag">#웃겨요</span>
+                </div>
+              </div>
+
+              <div class="feed-comments-preview">
+                <div class="comment-preview-item">
+                  <span class="comment-author">꼬미꼬미</span>액체설이 진짜였네 ㅋㅋㅋ 뼈가 없는 듯해요.
+                </div>
+              </div>
+
+              <form action="#" class="feed-comment-form">
+                <label for="comment-input-4" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">댓글 쓰기</label>
+                <input type="text" id="comment-input-4" class="feed-comment-input" placeholder="칭찬 한마디 남겨줘!">
+                <button type="submit" class="btn btn-lime btn-follow" style="padding: 4px 10px;">등록</button>
+              </form>
+            </article>
+
+            <!-- Post 5 -->
+            <article class="card feed-card">
+              <span class="badge badge-new">NEW</span>
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-author-avatar">
+                    <img src="assets/images/profile-placeholder.svg" alt="스트릿키드의 아바타">
+                  </div>
+                  <span class="feed-author-name">스트릿키드</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="feed-time">4시간 전</span>
+                  <button class="feed-more-btn" aria-label="게시물 상세 설정 메뉴">•••</button>
+                </div>
+              </div>
+              
+              <div class="feed-media">
+                <img src="assets/images/post-placeholder-02.svg" alt="와이드 데님 팬츠와 형광 팝 비니를 매치한 길거리 패션">
+              </div>
+
+              <div class="feed-actions">
+                <div class="feed-action-left">
+                  <button class="feed-action-btn" aria-label="좋아요 누르기">❤️</button>
+                  <button class="feed-action-btn" aria-label="댓글 보기">💬</button>
+                  <button class="feed-action-btn" aria-label="공유하기">✉️</button>
+                </div>
+                <button class="feed-action-btn" aria-label="저장하기">💾</button>
+              </div>
+
+              <div>
+                <div class="feed-likes-count">좋아요 188개</div>
+                <p class="feed-caption">
+                  <span class="feed-caption-name">스트릿키드</span>요즘 유행하는 오버사이즈 와이드 진이랑 네온 오렌지 비니 매치 완료! 레트로 힙한 감성 낭낭하지?
+                </p>
+                <div class="feed-hashtags">
+                  <span class="feed-hashtag">#오늘의데일리룩</span>
+                  <span class="feed-hashtag">#스트릿패션</span>
+                  <span class="feed-hashtag">#OOTD</span>
+                </div>
+              </div>
+
+              <div class="feed-comments-preview">
+                <div class="comment-preview-item">
+                  <span class="comment-author">패션피플</span>완전 2000년대 뮤직비디오에서 방금 튀어나온 것 같아요!
+                </div>
+              </div>
+
+              <form action="#" class="feed-comment-form">
+                <label for="comment-input-5" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">댓글 쓰기</label>
+                <input type="text" id="comment-input-5" class="feed-comment-input" placeholder="칭찬 한마디 남겨줘!">
+                <button type="submit" class="btn btn-lime btn-follow" style="padding: 4px 10px;">등록</button>
+              </form>
+            </article>
+
+            <!-- Post 6 -->
+            <article class="card feed-card" style="transform: rotate(-0.5deg);">
+              <span class="badge badge-video">VIDEO</span>
+              <div class="feed-header">
+                <div class="feed-author">
+                  <div class="feed-author-avatar">
+                    <img src="assets/images/profile-placeholder.svg" alt="스쿨밴드의 아바타">
+                  </div>
+                  <span class="feed-author-name">스쿨밴드</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span class="feed-time">5시간 전</span>
+                  <button class="feed-more-btn" aria-label="게시물 상세 설정 메뉴">•••</button>
+                </div>
+              </div>
+              
+              <div class="feed-media">
+                <img src="assets/images/post-placeholder-03.svg" alt="학교 음악실에서 일렉트릭 기타와 드럼을 연주하는 밴드 친구들 영상">
+                <button class="feed-video-overlay" aria-label="동영상 재생">▶</button>
+              </div>
+
+              <div class="feed-actions">
+                <div class="feed-action-left">
+                  <button class="feed-action-btn" aria-label="좋아요 누르기">❤️</button>
+                  <button class="feed-action-btn" aria-label="댓글 보기">💬</button>
+                  <button class="feed-action-btn" aria-label="공유하기">✉️</button>
+                </div>
+                <button class="feed-action-btn" aria-label="저장하기">💾</button>
+              </div>
+
+              <div>
+                <div class="feed-likes-count">좋아요 420개</div>
+                <p class="feed-caption">
+                  <span class="feed-caption-name">스쿨밴드</span>동아리 친구들이랑 쉬는 시간에 맞춰본 신나는 락앤롤 잼 세션 🎸🥁 완전 꿀잼이었어!
+                </p>
+                <div class="feed-hashtags">
+                  <span class="feed-hashtag">#친구들과만든짧은영상</span>
+                  <span class="feed-hashtag">#밴드연주</span>
+                  <span class="feed-hashtag">#학교생활</span>
+                </div>
+              </div>
+
+              <div class="feed-comments-preview">
+                <div class="comment-preview-item">
+                  <span class="comment-author">드러머킴</span>기타 솔로 구간 진짜 소름 돋았어 대단하다!
+                </div>
+              </div>
+
+              <form action="#" class="feed-comment-form">
+                <label for="comment-input-6" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">댓글 쓰기</label>
+                <input type="text" id="comment-input-6" class="feed-comment-input" placeholder="칭찬 한마디 남겨줘!">
+                <button type="submit" class="btn btn-lime btn-follow" style="padding: 4px 10px;">등록</button>
+              </form>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- 8-7. Trending Section -->
+        <section class="trending-section" aria-labelledby="trending-title">
+          <h3 id="trending-title" class="section-title">이번 주 POP 인기 순위</h3>
+          <div class="rank-board">
+            
+            <!-- 1등 -->
+            <div class="rank-card rank-card-1">
+              <span class="badge badge-top1">TOP 1</span>
+              <div class="rank-number">1</div>
+              <div class="rank-thumb">
+                <img src="assets/images/post-placeholder-01.svg" alt="인기 1위 썸네일">
+              </div>
+              <div class="rank-details">
+                <div class="rank-item-title">iPOP 가을 댄스 페스티벌 오프닝</div>
+                <div class="rank-author">작성자: 댄싱퀸_민주</div>
+              </div>
+              <div class="rank-stats">
+                <span>❤️ 4.2k</span>
+                <span>💬 380</span>
+              </div>
+            </div>
+
+            <!-- 2등 -->
+            <div class="rank-card rank-card-2">
+              <div class="rank-number">2</div>
+              <div class="rank-thumb">
+                <img src="assets/images/post-placeholder-02.svg" alt="인기 2위 썸네일">
+              </div>
+              <div class="rank-details">
+                <div class="rank-item-title">우리집 고양이 장난감 습격 사건</div>
+                <div class="rank-author">작성자: 집사_훈이</div>
+              </div>
+              <div class="rank-stats">
+                <span>❤️ 3.1k</span>
+                <span>💬 245</span>
+              </div>
+            </div>
+
+            <!-- 3등 -->
+            <div class="rank-card rank-card-3">
+              <div class="rank-number">3</div>
+              <div class="rank-thumb">
+                <img src="assets/images/post-placeholder-03.svg" alt="인기 3위 썸네일">
+              </div>
+              <div class="rank-details">
+                <div class="rank-item-title">Y2K 감성 데코 다이어리 꾸미기 팁</div>
+                <div class="rank-author">작성자: 핑크덕후</div>
+              </div>
+              <div class="rank-stats">
+                <span>❤️ 2.8k</span>
+                <span>💬 190</span>
+              </div>
+            </div>
+
+            <!-- 4등 -->
+            <div class="rank-card">
+              <div class="rank-number">4</div>
+              <div class="rank-thumb">
+                <img src="assets/images/profile-placeholder.svg" alt="인기 4위 썸네일">
+              </div>
+              <div class="rank-details">
+                <div class="rank-item-title">가성비 최고 수제 햄버거 레시피</div>
+                <div class="rank-author">작성자: 요리천재</div>
+              </div>
+              <div class="rank-stats">
+                <span>❤️ 1.9k</span>
+                <span>💬 120</span>
+              </div>
+            </div>
+
+            <!-- 5등 -->
+            <div class="rank-card">
+              <div class="rank-number">5</div>
+              <div class="rank-thumb">
+                <img src="assets/images/post-placeholder-01.svg" alt="인기 5위 썸네일">
+              </div>
+              <div class="rank-details">
+                <div class="rank-item-title">방과 후 코인노래방 정복하기 브이로그</div>
+                <div class="rank-author">작성자: 노래짱</div>
+              </div>
+              <div class="rank-stats">
+                <span>❤️ 1.5k</span>
+                <span>💬 98</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- 8-8. Upload CTA Section -->
+        <section class="upload-cta-section" aria-labelledby="cta-title">
+          <div class="cta-deco-star" aria-hidden="true">★</div>
+          <div class="cta-deco-arrow" aria-hidden="true">➔</div>
+          
+          <div class="upload-cta-bubble">
+            <h3 id="cta-title" class="upload-cta-title">너의 순간도 보여줘!</h3>
+            <p class="upload-cta-desc">
+              재미있는 일상이나 댄스, 자랑하고 싶은 귀여운 반려동물의 영상과 사진을 지금 올려봐!<br>
+              친구들이 너의 피드를 기다리고 있어! 💥
+            </p>
+            <div class="upload-cta-btns">
+              <button class="btn btn-pink">📷 사진 올리기</button>
+              <button class="btn btn-orange">🎬 영상 올리기</button>
+              <button class="btn btn-purple">✏️ 글 작성하기</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ==========================================================================
+           Right Sidebar (사이드바)
+           ========================================================================== -->
+      <aside class="sidebar" aria-label="사이드 메뉴 및 추천 정보">
+        
+        <!-- 8-9. My Profile Card -->
+        <div class="my-profile-card">
+          <div class="my-profile-avatar">
+            <img src="assets/images/profile-placeholder.svg" alt="나의 프로필 이미지">
+          </div>
+          <div>
+            <h3 class="my-profile-name">쿠키키즈_99</h3>
+            <p style="font-size: 0.8rem; color: var(--color-navy); opacity: 0.8; margin-top: 4px;">레트로 팝을 사랑하는 다이어리 꾸미기 고수 ✨</p>
+          </div>
+          <div class="my-profile-stats">
+            <div class="stat-item">
+              <span class="stat-val">340</span>
+              <span class="stat-lbl">팔로워</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val">128</span>
+              <span class="stat-lbl">팔로잉</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-val">15</span>
+              <span class="stat-lbl">게시물</span>
+            </div>
+          </div>
+          <button class="btn btn-pink" style="width: 100%; font-size: 0.9rem;">내 프로필 관리</button>
+        </div>
+
+        <!-- 8-9. Recommended Friends -->
+        <div class="card recommend-box">
+          <h3 style="font-size: 1.1rem; font-weight: 900; color: var(--color-navy);">추천 친구</h3>
+          <ul class="recommend-list">
+            
+            <li class="recommend-item">
+              <div class="recommend-user-info">
+                <div class="recommend-avatar">
+                  <img src="assets/images/profile-placeholder.svg" alt="레트로보이의 프로필">
+                </div>
+                <div class="recommend-name-group">
+                  <span class="recommend-name">레트로보이</span>
+                  <span class="recommend-bio">2000년대 감성 수집 중</span>
+                </div>
+              </div>
+              <button class="btn btn-lime btn-follow">팔로우</button>
+            </li>
+
+            <li class="recommend-item">
+              <div class="recommend-user-info">
+                <div class="recommend-avatar">
+                  <img src="assets/images/profile-placeholder.svg" alt="네일퀸의 프로필">
+                </div>
+                <div class="recommend-name-group">
+                  <span class="recommend-name">네일퀸</span>
+                  <span class="recommend-bio">키치하고 팝한 셀프네일</span>
+                </div>
+              </div>
+              <button class="btn btn-lime btn-follow">팔로우</button>
+            </li>
+
+            <li class="recommend-item">
+              <div class="recommend-user-info">
+                <div class="recommend-avatar">
+                  <img src="assets/images/profile-placeholder.svg" alt="하늘이의 프로필">
+                </div>
+                <div class="recommend-name-group">
+                  <span class="recommend-name">하늘이</span>
+                  <span class="recommend-bio">매일 구름 사진 업로드</span>
+                </div>
+              </div>
+              <button class="btn btn-lime btn-follow">팔로우</button>
+            </li>
+
+            <li class="recommend-item">
+              <div class="recommend-user-info">
+                <div class="recommend-avatar">
+                  <img src="assets/images/profile-placeholder.svg" alt="요리요정의 프로필">
+                </div>
+                <div class="recommend-name-group">
+                  <span class="recommend-name">요리요정</span>
+                  <span class="recommend-bio">초간단 베이킹 레시피</span>
+                </div>
+              </div>
+              <button class="btn btn-lime btn-follow">팔로우</button>
+            </li>
+
+          </ul>
+        </div>
+
+        <!-- 8-9. Trending Hashtags -->
+        <div class="hashtags-box">
+          <h3 style="font-size: 1.1rem; font-weight: 900; color: var(--color-navy);">인기 해시태그</h3>
+          <ul class="hashtag-list">
+            <li class="hashtag-tag">#오늘의기록</li>
+            <li class="hashtag-tag">#데일리룩</li>
+            <li class="hashtag-tag">#주말여행</li>
+            <li class="hashtag-tag">#반려동물</li>
+            <li class="hashtag-tag">#방꾸미기</li>
+            <li class="hashtag-tag">#친구스타그램</li>
+          </ul>
+        </div>
+
+        <!-- 8-9. Event Banner -->
+        <div class="event-banner">
+          <div class="event-banner-tag">CHALLENGE</div>
+          <h3 class="event-title">이번 주 영상 챌린지!</h3>
+          <p class="event-desc">
+            내가 가장 아끼는 빈티지 아이템을 15초 영상으로 소개하고, 푸짐한 레트로 키링 선물을 받아가세요! 🎁
+          </p>
+          <button class="btn btn-yellow" style="width: 100%; font-size: 0.9rem;">참여하기</button>
+          <div class="event-deco" aria-hidden="true">⚡🎥</div>
+        </div>
+
+      </aside>
+
+    </div>
+
+    <!-- ==========================================================================
+         Footer
+         ========================================================================== -->
+    <footer>
+      <div class="footer-wave" aria-hidden="true"></div>
+      
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/images/logo-placeholder.svg" alt="iPOP.com 로고" class="footer-logo">
+          <p class="footer-brand-desc">
+            iPOP Community는 Y2K 감성이 넘치는 즐겁고 활기찬 소셜 커뮤니티 공간입니다. 친구들과 함께 멋진 영상과 사진을 공유하며 매일 새로운 추억을 만들어봐요!
+          </p>
+        </div>
+
+        <div class="footer-links-group">
+          <div class="footer-links-col">
+            <h4 class="footer-links-title">서비스 이용안내</h4>
+            <a href="#" class="footer-link">이용약관</a>
+            <a href="#" class="footer-link">개인정보처리방침</a>
+            <a href="#" class="footer-link">커뮤니티 가이드라인</a>
+          </div>
+          <div class="footer-links-col">
+            <h4 class="footer-links-title">도움말 & 지원</h4>
+            <a href="#" class="footer-link">고객센터</a>
+            <a href="#" class="footer-link">자주 묻는 질문(FAQ)</a>
+            <a href="#" class="footer-link">1:1 문의하기</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 iPOP Community. All Rights Reserved. Designed by iPOP.com Team.</p>
+        
+        <div class="footer-sns" aria-label="공식 SNS 바로가기">
+          <a href="#" class="sns-btn" aria-label="인스타그램 바로가기">IG</a>
+          <a href="#" class="sns-btn" aria-label="유튜브 바로가기">YT</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+</body>
+</html>

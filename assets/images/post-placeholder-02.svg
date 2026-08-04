@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#F60A85" />
+  <!-- Internal window -->
+  <rect x="30" y="45" width="340" height="225" rx="10" fill="#FFF8DF" stroke="#212750" stroke-width="4" />
+  <path d="M 30 55 Q 30 45 40 45 L 360 45 Q 370 45 370 55 L 370 85 L 30 85 Z" fill="#7F2B97" stroke="#212750" stroke-width="4" />
+  <text x="50" y="72" font-family="'Arial Black', sans-serif" font-size="18" fill="#FFFFFF">Y2K_STYLE.EXE</text>
+  <circle cx="340" cy="65" r="8" fill="#FF4B4B" stroke="#212750" stroke-width="2" />
+  <text x="200" y="180" font-family="'Arial Black', sans-serif" font-size="28" fill="#F60A85" text-anchor="middle">SO COOL!</text>
+</svg>

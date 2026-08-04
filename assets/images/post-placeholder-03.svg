@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#B9DB2C" />
+  <circle cx="200" cy="150" r="90" fill="#212750" />
+  <circle cx="200" cy="150" r="40" fill="#1FD4EB" />
+  <circle cx="200" cy="150" r="10" fill="#FFFFFF" />
+  <path d="M 120 150 A 80 80 0 0 1 280 150" fill="none" stroke="#F60A85" stroke-width="4" stroke-dasharray="10 15" />
+  <text x="200" y="270" font-family="'Arial Black', sans-serif" font-size="20" fill="#212750" text-anchor="middle">RETRO VINYL SPIN</text>
+</svg>
